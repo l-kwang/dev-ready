@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>홈</title>
+    <style>
+        body { max-width: 560px; margin: 15vh auto; padding: 0 24px; font-family: system-ui, sans-serif; line-height: 1.7; color: #222; }
+        h1 { font-size: 2rem; }
+        .environment { color: #666; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>안녕하세요.</h1>
+        <p class="environment">OS: {{ os_name }} · 브라우저: {{ browser }}</p>
+
+        {% if os_name == "Windows" %}
+            <p>Windows에서 접속하셨네요. 단축키는 Ctrl 키를 사용하세요.</p>
+        {% elif os_name == "macOS" %}
+            <p>Mac에서 접속하셨네요. 단축키는 ⌘ Command 키를 사용하세요.</p>
+        {% elif os_name == "Linux" %}
+            <p>Linux에서 접속하셨네요. 단축키는 Ctrl 키를 사용하세요.</p>
+        {% elif os_name == "Android" %}
+            <p>Android에서 접속하셨네요. 터치로 편하게 이용하세요.</p>
+        {% elif os_name == "iOS" %}
+            <p>iPhone 또는 iPad에서 접속하셨네요. 터치로 편하게 이용하세요.</p>
+        {% else %}
+            <p>사용 중인 OS를 확인할 수 없어 기본 화면을 표시합니다.</p>
+        {% endif %}
+
+        {% if browser == "Chrome" %}
+            <p>Chrome용 인덱스 페이지입니다.</p>
+        {% elif browser == "Safari" %}
+            <p>Safari용 인덱스 페이지입니다.</p>
+        {% elif browser == "Firefox" %}
+            <p>Firefox용 인덱스 페이지입니다.</p>
+        {% elif browser == "Edge" %}
+            <p>Edge용 인덱스 페이지입니다.</p>
+        {% elif browser == "Opera" %}
+            <p>Opera용 인덱스 페이지입니다.</p>
+        {% elif browser == "Samsung Internet" %}
+            <p>Samsung Internet용 인덱스 페이지입니다.</p>
+        {% else %}
+            <p>사용 중인 브라우저를 확인할 수 없어 기본 안내를 표시합니다.</p>
+        {% endif %}
+    </main>
+</body>
+</html>
