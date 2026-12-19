@@ -2,48 +2,105 @@
 <html lang="ko">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>홈</title>
+    <title>Dev Ready</title>
     <style>
-        body { max-width: 560px; margin: 15vh auto; padding: 0 24px; font-family: system-ui, sans-serif; line-height: 1.7; color: #222; }
-        h1 { font-size: 2rem; }
-        .environment { color: #666; }
+        body { max-width: 700px; margin: 40px auto; padding: 0 24px; font: 16px/1.6 system-ui, sans-serif; color: #202735; }
+        h1, h2 { margin-bottom: 4px; }
+        form { margin: 12px 0; }
+        button { padding: 6px 12px; font: inherit; }
+        button[aria-pressed="true"] { background: #193d72; color: white; }
+        pre { background: #f2f5f9; padding: 12px; }
+        hr { margin: 24px 0; border: 0; border-top: 1px solid #ccd3dd; }
     </style>
 </head>
 <body>
-    <main>
-        <h1>안녕하세요.</h1>
-        <p class="environment">OS: {{ os_name }} · 브라우저: {{ browser }}</p>
+    <header>
+        <h1>Dev Ready</h1>
+        <p>개발의 시작, 당신의 환경에 맞게</p>
+        <p>자동 감지: {{ detected_os }} · {{ detected_browser }}</p>
 
-        {% if os_name == "Windows" %}
-            <p>Windows에서 접속하셨네요. 단축키는 Ctrl 키를 사용하세요.</p>
-        {% elif os_name == "macOS" %}
-            <p>Mac에서 접속하셨네요. 단축키는 ⌘ Command 키를 사용하세요.</p>
-        {% elif os_name == "Linux" %}
-            <p>Linux에서 접속하셨네요. 단축키는 Ctrl 키를 사용하세요.</p>
-        {% elif os_name == "Android" %}
-            <p>Android에서 접속하셨네요. 터치로 편하게 이용하세요.</p>
-        {% elif os_name == "iOS" %}
-            <p>iPhone 또는 iPad에서 접속하셨네요. 터치로 편하게 이용하세요.</p>
-        {% else %}
-            <p>사용 중인 OS를 확인할 수 없어 기본 화면을 표시합니다.</p>
+        {% if not supported %}
+            <p>접속 환경을 확인할 수 없거나 지원하지 않는 조합입니다. 아래에서 가이드 환경을 직접 선택하세요.</p>
         {% endif %}
+    </header>
 
-        {% if browser == "Chrome" %}
-            <p>Chrome용 인덱스 페이지입니다.</p>
-        {% elif browser == "Safari" %}
-            <p>Safari용 인덱스 페이지입니다.</p>
-        {% elif browser == "Firefox" %}
-            <p>Firefox용 인덱스 페이지입니다.</p>
-        {% elif browser == "Edge" %}
-            <p>Edge용 인덱스 페이지입니다.</p>
-        {% elif browser == "Opera" %}
-            <p>Opera용 인덱스 페이지입니다.</p>
-        {% elif browser == "Samsung Internet" %}
-            <p>Samsung Internet용 인덱스 페이지입니다.</p>
-        {% else %}
-            <p>사용 중인 브라우저를 확인할 수 없어 기본 안내를 표시합니다.</p>
+    <main>
+        <h2>가이드 환경 선택</h2>
+
+        <form method="get" aria-label="운영체제 선택">
+            OS
+            {% if selected_browser %}
+                <input type="hidden" name="browser" value="{{ selected_browser }}">
+            {% endif %}
+
+            {% for key, system in systems.items %}
+                <button
+                    name="os"
+                    value="{{ key }}" aria-pressed="{% if key == selected_os %}true{% else %}false{% endif %}"
+                >
+                    {{ system.name }}
+                </button>
+            {% endfor %}
+        </form>
+
+        <form method="get" aria-label="브라우저 선택">
+            브라우저
+            {% if selected_os %}
+                <input type="hidden" name="os" value="{{ selected_os }}">
+            {% endif %}
+
+            {% for key, browser in browsers.items %}
+                <button
+                    name="browser"
+                    value="{{ key }}" aria-pressed="{% if key == selected_browser %}true{% else %}false{% endif %}"
+                    {% if selected_os == "windows" and key == "safari" %}disabled{% endif %}
+                >
+                    {{ browser.name }}
+                </button>
+            {% endfor %}
+        </form>
+
+        <p>선택한 가이드: {{ os_guide.name|default:"OS 선택 필요" }} · {{ browser_guide.name|default:"브라우저 선택 필요" }}</p>
+        <a href="{% url 'index' %}">
+            자동 감지 환경으로 돌아가기
+        </a>
+
+        {% if keys %}
+            <hr>
+
+            <h2>{{ os_guide.name }} 개발 환경 구축 · {{ os_guide.shell }}</h2>
+            <p>{{ os_guide.note }}</p>
+
+            <h3>1. Python 3.12 설치</h3>
+            <pre><code>{{ os_guide.python }}</code></pre>
+
+            <h3>2. Git 설치</h3>
+            <pre><code>{{ os_guide.git }}</code></pre>
+
+            <h3>3. 가상환경 생성 및 활성화</h3>
+            <pre><code>{{ os_guide.venv }}</code></pre>
+
+            <h3>4. Django 5.2 설치</h3>
+            <pre><code>python -m pip install "Django&gt;=5.2,&lt;5.3"</code></pre>
+
+            <hr>
+
+            <h2>{{ browser_guide.tool }}</h2>
+            {% if browser_guide.note %}
+                <p>{{ browser_guide.note }}</p>
+            {% endif %}
+
+            <ul>
+                <li>개발자 도구 열기: <kbd>{{ keys.0 }}</kbd></li>
+                <li>Console 열기: <kbd>{{ keys.1 }}</kbd></li>
+                <li>강력 새로고침: <kbd>{{ keys.2 }}</kbd></li>
+            </ul>
+
+            <a href="{{ browser_guide.url }}">{{ browser_guide.tool }} 공식 문서</a>
         {% endif %}
     </main>
+    <hr>
+
+    <footer>Dev Ready · 웹 개발 입문자를 위한 환경 가이드</footer>
 </body>
 </html>
